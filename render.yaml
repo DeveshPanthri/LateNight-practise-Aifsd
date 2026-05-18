@@ -1,0 +1,27 @@
+services:
+  # Backend Node.js Service
+  - type: web
+    name: candidate-matcher-backend
+    env: node
+    rootDir: backend
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: MONGO_URI
+        sync: false # You will need to enter this in the Render dashboard manually
+      - key: OPENROUTER_API_KEY
+        sync: false # You will need to enter this in the Render dashboard manually
+
+  # Frontend React (Vite) Static Site
+  - type: web
+    name: candidate-matcher-frontend
+    env: static
+    rootDir: frontend
+    buildCommand: npm install && npm run build
+    staticPublishPath: dist
+    envVars:
+      - key: VITE_API_URL
+        fromService:
+          type: web
+          name: candidate-matcher-backend
+          envVarKey: RENDER_EXTERNAL_URL
